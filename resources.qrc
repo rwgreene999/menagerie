@@ -1,0 +1,61 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/sprites">
+        <file alias="bird_00.png">assets/sprites/bird_00.png</file>
+        <file alias="bird_01.png">assets/sprites/bird_01.png</file>
+        <file alias="bird_02.png">assets/sprites/bird_02.png</file>
+        <file alias="bird_03.png">assets/sprites/bird_03.png</file>
+        <file alias="bird_04.png">assets/sprites/bird_04.png</file>
+        <file alias="bird_05.png">assets/sprites/bird_05.png</file>
+        <file alias="bird_06.png">assets/sprites/bird_06.png</file>
+        <file alias="bird_07.png">assets/sprites/bird_07.png</file>
+        <file alias="bird_08.png">assets/sprites/bird_08.png</file>
+        <file alias="bird_09.png">assets/sprites/bird_09.png</file>
+        <file alias="bird_10.png">assets/sprites/bird_10.png</file>
+        <file alias="bird_11.png">assets/sprites/bird_11.png</file>
+    </qresource>
+    <qresource prefix="/sprites_bats">
+        <file alias="bat_00.png">assets/sprites_bats/bat_00.png</file>
+        <file alias="bat_01.png">assets/sprites_bats/bat_01.png</file>
+        <file alias="bat_02.png">assets/sprites_bats/bat_02.png</file>
+        <file alias="bat_03.png">assets/sprites_bats/bat_03.png</file>
+        <file alias="bat_04.png">assets/sprites_bats/bat_04.png</file>
+        <file alias="bat_05.png">assets/sprites_bats/bat_05.png</file>
+        <file alias="bat_06.png">assets/sprites_bats/bat_06.png</file>
+        <file alias="bat_07.png">assets/sprites_bats/bat_07.png</file>
+        <file alias="bat_08.png">assets/sprites_bats/bat_08.png</file>
+        <file alias="bat_09.png">assets/sprites_bats/bat_09.png</file>
+        <file alias="bat_10.png">assets/sprites_bats/bat_10.png</file>
+        <file alias="bat_11.png">assets/sprites_bats/bat_11.png</file>
+    </qresource>
+    <qresource prefix="/sprites_dots">
+        <file alias="dot_00.png">assets/sprites_dots/dot_00.png</file>
+        <file alias="dot_01.png">assets/sprites_dots/dot_01.png</file>
+        <file alias="dot_02.png">assets/sprites_dots/dot_02.png</file>
+        <file alias="dot_03.png">assets/sprites_dots/dot_03.png</file>
+        <file alias="dot_04.png">assets/sprites_dots/dot_04.png</file>
+    </qresource>
+    <qresource prefix="/sprites_fish">
+        <file alias="fish_00.png">assets/sprites_fish/fish_00.png</file>
+        <file alias="fish_01.png">assets/sprites_fish/fish_01.png</file>
+        <file alias="fish_02.png">assets/sprites_fish/fish_02.png</file>
+        <file alias="fish_03.png">assets/sprites_fish/fish_03.png</file>
+        <file alias="fish_04.png">assets/sprites_fish/fish_04.png</file>
+        <file alias="fish_05.png">assets/sprites_fish/fish_05.png</file>
+        <file alias="fish_06.png">assets/sprites_fish/fish_06.png</file>
+        <file alias="fish_07.png">assets/sprites_fish/fish_07.png</file>
+        <file alias="fish_08.png">assets/sprites_fish/fish_08.png</file>
+        <file alias="fish_09.png">assets/sprites_fish/fish_09.png</file>
+        <file alias="fish_10.png">assets/sprites_fish/fish_10.png</file>
+        <file alias="fish_11.png">assets/sprites_fish/fish_11.png</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file alias="menagerie-16.png">assets/icons/png/menagerie-16.png</file>
+        <file alias="menagerie-24.png">assets/icons/png/menagerie-24.png</file>
+        <file alias="menagerie-32.png">assets/icons/png/menagerie-32.png</file>
+        <file alias="menagerie-48.png">assets/icons/png/menagerie-48.png</file>
+        <file alias="menagerie-64.png">assets/icons/png/menagerie-64.png</file>
+        <file alias="menagerie-128.png">assets/icons/png/menagerie-128.png</file>
+        <file alias="menagerie-256.png">assets/icons/png/menagerie-256.png</file>
+    </qresource>
+</RCC>

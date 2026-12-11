@@ -1,0 +1,93 @@
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+build/
+build-*/
+cmake-build-*/
+out/
+dist/
+
+# CMake generated files (when building in-tree)
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CPackConfig.cmake
+CPackSourceConfig.cmake
+CTestTestfile.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+
+# Qt generated / build support
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*_autogen/
+.qt/
+.qmake.stash
+*.pro.user
+*.qmlc
+*.jsc
+
+# ---------------------------------------------------------------------------
+# Packaging output
+# ---------------------------------------------------------------------------
+*.deb
+*.run
+*.AppImage
+*.tar.gz
+*.tar.xz
+*.zip
+_CPack_Packages/
+
+# ---------------------------------------------------------------------------
+# Python (tools/generate_sprites.py)
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.python-version
+
+# ---------------------------------------------------------------------------
+# Editors and IDEs
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.kdev4
+*.code-workspace
+*.swp
+*.swo
+*~
+.project
+.cproject
+.settings/
+
+# ---------------------------------------------------------------------------
+# OS files
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Local / temporary
+# ---------------------------------------------------------------------------
+*.log
+*.tmp
+*.bak
+.env
+.env.*

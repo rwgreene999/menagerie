@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2a4a"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="56" ry="56" fill="url(#night)"/>
+  <g fill="#e4f0ff">
+    <path d="M42 150 Q72 118 104 146 Q136 118 166 150 Q134 140 104 162 Q74 140 42 150 Z"/>
+    <path d="M120 100 Q146 78 172 100 Q198 78 224 100 Q198 93 172 110 Q146 93 120 100 Z" opacity="0.88"/>
+    <path d="M72 202 Q94 184 116 202 Q138 184 160 202 Q138 197 116 212 Q94 197 72 202 Z" opacity="0.72"/>
+  </g>
+</svg>

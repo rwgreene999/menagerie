@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Menagerie
+GenericName=Interactive murmuration
+Comment=Interactive murmuration of birds, bats, fish or dots that follows the mouse
+Exec=menagerie
+Icon=menagerie
+Terminal=false
+Categories=Game;Amusement;
+Keywords=birds;bats;fish;dots;murmuration;flocking;simulation;toy;
+StartupNotify=false

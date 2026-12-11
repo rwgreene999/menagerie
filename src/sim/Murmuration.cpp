@@ -1,0 +1,193 @@
+#include "Murmuration.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+
+namespace menagerie {
+namespace {
+
+float smoothstep(float t)
+{
+    t = std::clamp(t, 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+const std::array<const char*, static_cast<int>(MenageriePattern::Count)> kLabels = {
+    "Drift", "Swirl", "Pulse", "Scatter", "Orbit", "Ribbon", "Vortex", "Wander",
+};
+
+bool isCircularPattern(MenageriePattern pattern)
+{
+    return pattern == MenageriePattern::Swirl || pattern == MenageriePattern::Orbit
+           || pattern == MenageriePattern::Vortex;
+}
+
+const std::array<MenageriePattern, 5> kIdlePatterns = {
+    MenageriePattern::Drift,
+    MenageriePattern::Pulse,
+    MenageriePattern::Scatter,
+    MenageriePattern::Ribbon,
+    MenageriePattern::Wander,
+};
+
+} // namespace
+
+QString patternLabel(MenageriePattern pattern)
+{
+    const int index = static_cast<int>(pattern);
+    if (index < 0 || index >= static_cast<int>(kLabels.size())) {
+        return QStringLiteral("Drift");
+    }
+    return QString::fromLatin1(kLabels.at(static_cast<std::size_t>(index)));
+}
+
+Murmuration::Murmuration(quint32 seed)
+    : rng_(seed)
+{
+    reset();
+}
+
+void Murmuration::reset()
+{
+    current_ = MenageriePattern::Drift;
+    previous_ = current_;
+    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+    blendTimer_ = blendDuration_;
+    phase_ = 0.0f;
+    wanderAngle_ = randomRange(0.0f, 6.2831853f);
+    wanderSpeed_ = randomRange(0.35f, 0.9f);
+    idle_ = false;
+}
+
+void Murmuration::update(float deltaSeconds)
+{
+    const float dt = std::clamp(deltaSeconds, 0.0f, 0.1f);
+    phase_ += dt;
+    wanderAngle_ += wanderSpeed_ * dt + 0.35f * std::sin(phase_ * 0.9f) * dt;
+
+    timer_ -= dt;
+    if (timer_ <= 0.0f) {
+        chooseNextPattern();
+    }
+
+    blendTimer_ = std::min(blendTimer_ + dt, blendDuration_);
+}
+
+Vec2 Murmuration::steering(const Vec2& position, const Vec2& center, float referenceRadius) const
+{
+    const Vec2 current = patternSteering(current_, position, center, referenceRadius);
+    if (blendTimer_ >= blendDuration_ || previous_ == current_) {
+        return current;
+    }
+
+    const Vec2 previous = patternSteering(previous_, position, center, referenceRadius);
+    const float t = smoothstep(blendTimer_ / blendDuration_);
+    return lerp(previous, current, t);
+}
+
+float Murmuration::blend() const
+{
+    return smoothstep(blendTimer_ / blendDuration_);
+}
+
+void Murmuration::chooseNextPattern()
+{
+    previous_ = current_;
+    MenageriePattern next = current_;
+    if (idle_) {
+        const unsigned count = static_cast<unsigned>(kIdlePatterns.size());
+        while (next == current_) {
+            next = kIdlePatterns.at(static_cast<std::size_t>(rng_() % count));
+        }
+    } else {
+        const unsigned count = static_cast<unsigned>(MenageriePattern::Count);
+        while (next == current_) {
+            next = static_cast<MenageriePattern>(rng_() % count);
+        }
+    }
+    current_ = next;
+    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+    blendTimer_ = 0.0f;
+    wanderSpeed_ = randomRange(0.3f, 1.25f);
+    wanderAngle_ += randomRange(0.4f, 1.6f);
+}
+
+void Murmuration::setPattern(MenageriePattern pattern)
+{
+    previous_ = current_;
+    current_ = pattern;
+    blendTimer_ = blendDuration_;
+    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+}
+
+void Murmuration::setIdle(bool idle)
+{
+    if (idle_ == idle) {
+        return;
+    }
+    idle_ = idle;
+    if (idle_ && isCircularPattern(current_)) {
+        // Blend away from a loop as soon as the pointer goes quiet.
+        chooseNextPattern();
+    }
+}
+
+void Murmuration::setTimingForTest(float minimumSeconds, float maximumSeconds, float blendSeconds)
+{
+    minimumSeconds_ = std::max(0.01f, minimumSeconds);
+    maximumSeconds_ = std::max(minimumSeconds_, maximumSeconds);
+    blendDuration_ = std::max(0.01f, blendSeconds);
+    timer_ = std::min(timer_, minimumSeconds_);
+    blendTimer_ = blendDuration_;
+}
+
+Vec2 Murmuration::patternSteering(MenageriePattern pattern,
+                                  const Vec2& position,
+                                  const Vec2& center,
+                                  float referenceRadius) const
+{
+    Vec2 offset = position - center;
+    float distance = offset.length();
+    Vec2 radial = distance > 0.001f ? offset / distance : Vec2(1.0f, 0.0f);
+    const Vec2 tangent(-radial.y, radial.x);
+    const float radius = std::max(1.0f, referenceRadius);
+
+    switch (pattern) {
+    case MenageriePattern::Drift: {
+        const Vec2 direction(std::cos(wanderAngle_), std::sin(wanderAngle_));
+        return direction * (0.8f + 0.2f * std::sin(phase_ * 0.4f));
+    }
+    case MenageriePattern::Swirl:
+        return tangent * (0.9f + 0.15f * std::sin(phase_ * 1.3f)) + radial * 0.08f;
+    case MenageriePattern::Pulse:
+        return radial * (std::sin(phase_ * 1.4f) * 1.05f);
+    case MenageriePattern::Scatter:
+        return radial * 1.0f;
+    case MenageriePattern::Orbit: {
+        const float correction = std::clamp((radius - distance) / radius, -1.0f, 1.0f);
+        return tangent * 0.95f + radial * correction * 0.9f;
+    }
+    case MenageriePattern::Ribbon: {
+        const float wave = std::sin((position.x - center.x) * 0.012f + phase_ * 1.1f);
+        return Vec2(0.72f * std::cos(wanderAngle_ * 0.35f), wave * 0.78f);
+    }
+    case MenageriePattern::Vortex:
+        return tangent * 1.12f + radial * -0.27f;
+    case MenageriePattern::Wander: {
+        const Vec2 direction(std::cos(wanderAngle_), std::sin(wanderAngle_));
+        return direction * (0.75f + 0.25f * std::sin(phase_ * 0.7f));
+    }
+    case MenageriePattern::Count:
+        break;
+    }
+    return Vec2();
+}
+
+float Murmuration::randomRange(float minimum, float maximum)
+{
+    std::uniform_real_distribution<float> distribution(minimum, maximum);
+    return distribution(rng_);
+}
+
+} // namespace menagerie
