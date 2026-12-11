@@ -38,7 +38,7 @@ boids logic can be read, unit-tested and reused on its own.
 | Avoid collisions / murmuration | Separation, alignment, cohesion + separation radius; spatial grid for neighbour queries. |
 | Stay smooth with dense, large flocks | Live-adjustable neighbour cap (16–256, default 64) limits candidates before the boids math, with per-member sampling offsets so dense clusters stay varied. |
 | Fast mouse movement → gather | Pointer speed mapped to a `gather_` factor that raises cohesion and mouse-seeking strength. |
-| Random murmuration patterns over time | `Murmuration` picks a new pattern every 7–14 s and smooth-blends the transition. |
+| Random murmuration patterns over time | `Murmuration` picks a new pattern every 8.75–17.5 s and smooth-blends the transition. |
 | Virtual bounds 20% larger than window | Bounds are 1.2× window in each dimension (10% margin beyond every edge). |
 | Fullscreen: no title bar/borders, bounds still 1.2× | `showFullScreen()`; bounds recomputed from fullscreen size on resize. |
 | Click opens options popup | Left click emits `optionsRequested`; `MainWindow` shows `OptionsDialog`. |
@@ -266,7 +266,7 @@ Constants in `MenagerieSimulation.cpp` (per second, scaled by the speed multipli
   `Orbit`, `Vortex`) and switches away from one promptly; the full pattern set
   returns when the pointer moves again.
 
-Murmuration patterns (`Murmuration.cpp`), chosen at random every 7–14 s with a
+Murmuration patterns (`Murmuration.cpp`), chosen at random every 8.75–17.5 s with a
 smooth blend (~1.6 s):
 
 `Drift`, `Swirl`, `Pulse`, `Scatter`, `Orbit`, `Ribbon`, `Vortex`, `Wander`.

@@ -22,7 +22,7 @@ this is just some fun code to practice having opencode write software for me.  T
 - Adjustable neighbour cap (16–256, default 64) that keeps dense flocks fast;
   it can be changed live from the options popup or with `--neighbor-cap`.
 - Fast mouse movement makes the flock gather tightly around the pointer.
-- Every 7–14 seconds the flock switches to a different random murmuration
+- Every 8.75–17.5 seconds the flock switches to a different random murmuration
   pattern: Drift, Swirl, Pulse, Scatter, Orbit, Ribbon, Vortex or Wander.
 - When the mouse stops moving, pointer attraction fades out and the flock avoids
   closed circular patterns, so it drifts naturally instead of orbiting the
