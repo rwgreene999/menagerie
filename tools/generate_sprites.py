@@ -62,11 +62,11 @@ FISH_SHAPE_SPECS = [
 ]
 
 DOT_SPECS = [
-    {"radius": 11.0, "glow": 1.6},
-    {"radius": 7.0, "glow": 2.2},
-    {"radius": 14.0, "glow": 1.3},
-    {"radius": 4.8, "glow": 2.6},
-    {"radius": 9.0, "glow": 1.9},
+    {"radius": 5.5, "glow": 0.8},
+    {"radius": 3.5, "glow": 1.1},
+    {"radius": 7.0, "glow": 0.65},
+    {"radius": 2.4, "glow": 1.3},
+    {"radius": 4.5, "glow": 0.95},
 ]
 
 

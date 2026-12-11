@@ -60,11 +60,11 @@ private:
     std::mt19937 rng_;
     MenageriePattern current_ = MenageriePattern::Drift;
     MenageriePattern previous_ = MenageriePattern::Drift;
-    float timer_ = 7.0f;
+    float timer_ = 8.75f;
     float blendTimer_ = 1.6f;
     float blendDuration_ = 1.6f;
-    float minimumSeconds_ = 7.0f;
-    float maximumSeconds_ = 14.0f;
+    float minimumSeconds_ = 8.75f;
+    float maximumSeconds_ = 17.5f;
     float phase_ = 0.0f;
     float wanderAngle_ = 0.0f;
     float wanderSpeed_ = 0.55f;
