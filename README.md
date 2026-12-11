@@ -6,6 +6,9 @@ each other, gather when you move the mouse quickly, and periodically choose a
 new group movement pattern. The flock can be birds, bats, fish or small glowing
 dots.
 
+# personal note: 
+this is just some fun code to practice having opencode write software for me.  There were 10 updates to the original request over the course of an afternoon before I decided to push to github.  
+
 ![Menagerie screenshot](docs/screenshot.png)
 
 ## Features
