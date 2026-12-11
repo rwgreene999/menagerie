@@ -47,6 +47,12 @@ void MenagerieWidget::applySettings(const MenagerieSettings& settings)
         loadSprites();
     }
 
+    // The style also decides which part of the screen the flock may use, so
+    // rebuild the virtual bounds when it changes.
+    if (settings_.style != previousStyle) {
+        updateVirtualBounds();
+    }
+
     simulation_.setCount(settings_.count);
     simulation_.setNeighborCap(settings_.neighborCap);
     simulation_.setSpeedMultiplier(static_cast<float>(settings_.speed));
@@ -107,11 +113,25 @@ void MenagerieWidget::updateVirtualBounds()
         return;
     }
 
-    // 1.2x in each dimension: ten percent beyond every edge.  Birds are free
-    // to fly outside the visible window but stay inside this virtual rectangle.
+    // 1.2x in each dimension: ten percent beyond every edge.  Flock members
+    // are free to fly outside the visible window but stay inside this virtual
+    // rectangle.
     const double marginX = width() * 0.10;
     const double marginY = height() * 0.10;
-    const QRectF bounds(-marginX, -marginY, width() * 1.20, height() * 1.20);
+
+    // Keep each style in its natural medium: birds stay clear of the bottom
+    // band (the ground) and fish stay clear of the top band (the surface).
+    // Bats and dots use the full virtual rectangle.
+    const MenagerieStyle style = menagerieStyleFromKey(settings_.style);
+    double top = -marginY;
+    double bottom = height() + marginY;
+    if (style == MenagerieStyle::Birds) {
+        bottom = height() - marginY;
+    } else if (style == MenagerieStyle::Fish) {
+        top = marginY;
+    }
+
+    const QRectF bounds(-marginX, top, width() * 1.20, bottom - top);
 
     if (!initialized_) {
         simulation_.reset(settings_.count, bounds);

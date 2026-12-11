@@ -39,8 +39,8 @@ boids logic can be read, unit-tested and reused on its own.
 | Stay smooth with dense, large flocks | Live-adjustable neighbour cap (16–256, default 64) limits candidates before the boids math, with per-member sampling offsets so dense clusters stay varied. |
 | Fast mouse movement → gather | Pointer speed mapped to a `gather_` factor that raises cohesion and mouse-seeking strength. |
 | Random murmuration patterns over time | `Murmuration` picks a new pattern every 8.75–17.5 s and smooth-blends the transition. |
-| Virtual bounds 20% larger than window | Bounds are 1.2× window in each dimension (10% margin beyond every edge). |
-| Fullscreen: no title bar/borders, bounds still 1.2× | `showFullScreen()`; bounds recomputed from fullscreen size on resize. |
+| Virtual bounds 20% larger than window | Bounds are 1.2× window in each dimension (10% margin beyond every edge). Birds reserve the bottom 10% as ground and fish reserve the top 10% as surface, so those styles never enter that band and their vertical extent is 1.0× the window. |
+| Fullscreen: no title bar/borders, bounds still based on window size | `showFullScreen()`; bounds recomputed (including the per-style vertical band) from the fullscreen size on resize. |
 | Click opens options popup | Left click emits `optionsRequested`; `MainWindow` shows `OptionsDialog`. |
 | Options: count, neighbor cap, color pattern, speed, color-change speed, background, quit | All present in `OptionsDialog`, plus reset/save/fullscreen. |
 | Save settings in standard Linux location | `QSettings` INI at `$XDG_CONFIG_HOME/menagerie/menagerie.conf` (normally `~/.config/menagerie/menagerie.conf`). |
