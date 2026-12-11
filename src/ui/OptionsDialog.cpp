@@ -2,6 +2,7 @@
 
 #include "ColorPalette.h"
 
+#include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
 #include <QFormLayout>
@@ -147,6 +148,12 @@ OptionsDialog::OptionsDialog(QWidget* parent)
     auto* fullscreenButton = new QPushButton(QStringLiteral("Toggle full screen (F11)"), this);
     form->addRow(QStringLiteral("Full screen"), fullscreenButton);
 
+    debugBox_ = new QCheckBox(
+        QStringLiteral("Show current steering pattern in the title"), this);
+    debugBox_->setToolTip(
+        QStringLiteral("Adds the active murmuration pattern to the window title."));
+    form->addRow(QStringLiteral("Debug information"), debugBox_);
+
     root->addLayout(form);
 
     auto* separator = new QFrame(this);
@@ -229,6 +236,10 @@ OptionsDialog::OptionsDialog(QWidget* parent)
     });
     connect(fullscreenButton, &QPushButton::clicked, this,
             &OptionsDialog::fullscreenRequested);
+    connect(debugBox_, &QCheckBox::toggled, this, [this](bool checked) {
+        settings_.debug = checked;
+        emitChanged();
+    });
     connect(resetButton, &QPushButton::clicked, this, &OptionsDialog::resetRequested);
     connect(saveButton, &QPushButton::clicked, this, &OptionsDialog::saveRequested);
     connect(closeButton, &QPushButton::clicked, this, &QDialog::hide);
@@ -249,6 +260,7 @@ void OptionsDialog::setSettings(const MenagerieSettings& settings, const QString
     const QSignalBlocker blockStyle(styleBox_);
     const QSignalBlocker blockSpeed(speedSlider_);
     const QSignalBlocker blockColorSpeed(colorSpeedSlider_);
+    const QSignalBlocker blockDebug(debugBox_);
 
     countBox_->setValue(settings_.count);
     countSlider_->setValue(settings_.count);
@@ -262,6 +274,7 @@ void OptionsDialog::setSettings(const MenagerieSettings& settings, const QString
 
     speedSlider_->setValue(static_cast<int>(std::lround(settings_.speed * 100.0)));
     colorSpeedSlider_->setValue(static_cast<int>(std::lround(settings_.colorSpeed * 100.0)));
+    debugBox_->setChecked(settings_.debug);
 
     updateValueLabels();
     updateBackgroundButton();

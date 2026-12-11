@@ -43,6 +43,7 @@ MenagerieSettings load(const QString& path)
         file.value(QStringLiteral("background"), settings.background.name()).toString();
     settings.background = QColor(background);
     settings.fullscreen = file.value(QStringLiteral("fullscreen"), settings.fullscreen).toBool();
+    settings.debug = file.value(QStringLiteral("debug"), settings.debug).toBool();
 
     settings.sanitize();
     return settings;
@@ -65,6 +66,7 @@ bool save(const QString& path, const MenagerieSettings& settings)
     file.setValue(QStringLiteral("style"), settings.style);
     file.setValue(QStringLiteral("background"), settings.background.name());
     file.setValue(QStringLiteral("fullscreen"), settings.fullscreen);
+    file.setValue(QStringLiteral("debug"), settings.debug);
     file.setValue(QStringLiteral("formatVersion"), 3);
     file.endGroup();
     file.sync();

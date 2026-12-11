@@ -2,7 +2,10 @@
 
 #include "ColorPalette.h"
 
+#include <QAction>
+#include <QContextMenuEvent>
 #include <QFontMetricsF>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPaintEvent>
@@ -100,6 +103,16 @@ bool MenagerieWidget::loadSprites(QString* errorMessage)
     return true;
 }
 
+QString MenagerieWidget::steeringPatternName() const
+{
+    return patternLabel(simulation_.murmuration().pattern());
+}
+
+bool MenagerieWidget::steeringPatternLocked() const
+{
+    return simulation_.murmuration().isLocked();
+}
+
 void MenagerieWidget::applyPatternColors()
 {
     const ColorPalette::Pattern pattern = ColorPalette::fromKey(settings_.pattern);
@@ -188,6 +201,12 @@ void MenagerieWidget::step(double deltaSeconds)
         Vec2(static_cast<float>(mousePosition_.x()), static_cast<float>(mousePosition_.y())),
         mouseSpeed_);
     simulation_.update(dt);
+
+    const MenageriePattern pattern = simulation_.murmuration().pattern();
+    if (pattern != lastPattern_) {
+        lastPattern_ = pattern;
+        emit steeringPatternChanged(patternLabel(pattern));
+    }
 }
 
 void MenagerieWidget::resizeEvent(QResizeEvent* event)
@@ -234,6 +253,42 @@ void MenagerieWidget::mousePressEvent(QMouseEvent* event)
         return;
     }
     QWidget::mousePressEvent(event);
+}
+
+void MenagerieWidget::contextMenuEvent(QContextMenuEvent* event)
+{
+    Murmuration& murmuration = simulation_.murmuration();
+
+    QMenu menu(this);
+    QAction* randomAction = menu.addAction(QStringLiteral("Random (automatic)"));
+    randomAction->setCheckable(true);
+    randomAction->setChecked(!murmuration.isLocked());
+    menu.addSeparator();
+
+    const MenageriePattern current = murmuration.pattern();
+    for (int i = 0; i < static_cast<int>(MenageriePattern::Count); ++i) {
+        const MenageriePattern pattern = static_cast<MenageriePattern>(i);
+        QAction* action = menu.addAction(patternLabel(pattern));
+        action->setCheckable(true);
+        action->setChecked(murmuration.isLocked() && pattern == current);
+        action->setData(i);
+    }
+
+    QAction* chosen = menu.exec(event->globalPos());
+    if (!chosen) {
+        event->ignore();
+        return;
+    }
+
+    if (chosen == randomAction) {
+        murmuration.unlockPattern();
+    } else {
+        murmuration.lockPattern(static_cast<MenageriePattern>(chosen->data().toInt()));
+    }
+
+    lastPattern_ = murmuration.pattern();
+    emit steeringPatternChanged(patternLabel(lastPattern_));
+    event->accept();
 }
 
 void MenagerieWidget::paintEvent(QPaintEvent* event)

@@ -93,6 +93,7 @@ void testConfigRoundTrip()
     original.style = QStringLiteral("bats");
     original.background = QColor(QStringLiteral("#123456"));
     original.fullscreen = true;
+    original.debug = true;
 
     CHECK(AppConfig::save(path, original));
     CHECK(QFileInfo::exists(path));
@@ -106,6 +107,7 @@ void testConfigRoundTrip()
     CHECK(loaded.style == original.style);
     CHECK(loaded.background == original.background);
     CHECK(loaded.fullscreen == original.fullscreen);
+    CHECK(loaded.debug == original.debug);
 
     CHECK(kMaxBirds == 5000);
     CHECK(kMinBirds == 10);
@@ -260,6 +262,40 @@ void testIdleMurmuration()
     CHECK(murmuration.pattern() != MenageriePattern::Orbit);
 }
 
+void testLockedMurmuration()
+{
+    using namespace menagerie;
+
+    Murmuration murmuration(0x55aau);
+    murmuration.setTimingForTest(0.02f, 0.02f, 0.01f);
+    murmuration.lockPattern(MenageriePattern::Vortex);
+    CHECK(murmuration.isLocked());
+    CHECK(murmuration.pattern() == MenageriePattern::Vortex);
+
+    // The locked pattern must survive the normal timer and the idle logic.
+    for (int i = 0; i < 1000; ++i) {
+        murmuration.update(0.02f);
+        CHECK(murmuration.pattern() == MenageriePattern::Vortex);
+    }
+    murmuration.setIdle(true);
+    for (int i = 0; i < 100; ++i) {
+        murmuration.update(0.02f);
+        CHECK(murmuration.pattern() == MenageriePattern::Vortex);
+    }
+
+    // Returning to random lets the timed rotation take over again.
+    murmuration.unlockPattern();
+    CHECK(!murmuration.isLocked());
+    bool changed = false;
+    for (int i = 0; i < 1000; ++i) {
+        murmuration.update(0.02f);
+        if (murmuration.pattern() != MenageriePattern::Vortex) {
+            changed = true;
+        }
+    }
+    CHECK(changed);
+}
+
 void testSpatialGridQuery()
 {
     using namespace menagerie;
@@ -355,6 +391,7 @@ int main(int argc, char* argv[])
     testSimulation();
     testMurmuration();
     testIdleMurmuration();
+    testLockedMurmuration();
     testSpatialGridQuery();
     testAtlas();
 

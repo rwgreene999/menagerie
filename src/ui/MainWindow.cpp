@@ -41,6 +41,7 @@ MainWindow::MainWindow(const MenagerieSettings& settings,
         menagerie_->setSpriteDirectory(spriteDirectory);
     }
     menagerie_->applySettings(settings_);
+    updateWindowTitle();
 
     options_ = new OptionsDialog(this);
     options_->setSettings(settings_, configPath_);
@@ -51,6 +52,8 @@ MainWindow::MainWindow(const MenagerieSettings& settings,
     connect(saveTimer_, &QTimer::timeout, this, &MainWindow::saveNow);
 
     connect(menagerie_, &MenagerieWidget::optionsRequested, this, &MainWindow::showOptions);
+    connect(menagerie_, &MenagerieWidget::steeringPatternChanged, this,
+            [this](const QString&) { updateWindowTitle(); });
     connect(options_, &OptionsDialog::settingsChanged, this,
             &MainWindow::handleSettingsChanged);
     connect(options_, &OptionsDialog::resetRequested, this, &MainWindow::handleReset);
@@ -85,6 +88,16 @@ void MainWindow::applySettings(const MenagerieSettings& settings)
     settings_ = settings;
     settings_.sanitize();
     menagerie_->applySettings(settings_);
+    updateWindowTitle();
+}
+
+void MainWindow::updateWindowTitle()
+{
+    QString title = QStringLiteral("Menagerie");
+    if (settings_.debug && menagerie_) {
+        title += QStringLiteral(" — %1").arg(menagerie_->steeringPatternName());
+    }
+    setWindowTitle(title);
 }
 
 void MainWindow::handleSettingsChanged(const MenagerieSettings& settings)

@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <QWidget>
 
+class QContextMenuEvent;
 class QMouseEvent;
 class QPaintEvent;
 class QResizeEvent;
@@ -31,16 +32,22 @@ public:
     bool loadSprites(QString* errorMessage = nullptr);
     QString spriteError() const { return spriteError_; }
 
+    // Name of the steering pattern currently in use, for the debug title.
+    QString steeringPatternName() const;
+    bool steeringPatternLocked() const;
+
     // Deterministic helpers used by --screenshot and --smoke-test.
     void advanceForTest(double seconds);
     QImage grabFrame();
 
 signals:
     void optionsRequested(const QPoint& globalPosition);
+    void steeringPatternChanged(const QString& patternName);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    void contextMenuEvent(QContextMenuEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void showEvent(QShowEvent* event) override;
@@ -78,6 +85,7 @@ private:
     QString spriteDirectory_;
     QString spriteError_;
     QString currentPatternKey_;
+    MenageriePattern lastPattern_ = MenageriePattern::Drift;
 };
 
 } // namespace menagerie

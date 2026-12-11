@@ -58,6 +58,7 @@ void Murmuration::reset()
     wanderAngle_ = randomRange(0.0f, 6.2831853f);
     wanderSpeed_ = randomRange(0.35f, 0.9f);
     idle_ = false;
+    locked_ = false;
 }
 
 void Murmuration::update(float deltaSeconds)
@@ -66,9 +67,11 @@ void Murmuration::update(float deltaSeconds)
     phase_ += dt;
     wanderAngle_ += wanderSpeed_ * dt + 0.35f * std::sin(phase_ * 0.9f) * dt;
 
-    timer_ -= dt;
-    if (timer_ <= 0.0f) {
-        chooseNextPattern();
+    if (!locked_) {
+        timer_ -= dt;
+        if (timer_ <= 0.0f) {
+            chooseNextPattern();
+        }
     }
 
     blendTimer_ = std::min(blendTimer_ + dt, blendDuration_);
@@ -93,6 +96,9 @@ float Murmuration::blend() const
 
 void Murmuration::chooseNextPattern()
 {
+    if (locked_) {
+        return;
+    }
     previous_ = current_;
     MenageriePattern next = current_;
     if (idle_) {
@@ -121,13 +127,36 @@ void Murmuration::setPattern(MenageriePattern pattern)
     timer_ = randomRange(minimumSeconds_, maximumSeconds_);
 }
 
+void Murmuration::lockPattern(MenageriePattern pattern)
+{
+    locked_ = true;
+    if (pattern != current_) {
+        previous_ = current_;
+        current_ = pattern;
+        blendTimer_ = 0.0f;
+    }
+}
+
+void Murmuration::unlockPattern()
+{
+    if (!locked_) {
+        return;
+    }
+    locked_ = false;
+    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+    if (idle_ && isCircularPattern(current_)) {
+        // Resume the idle rule straight away if the locked pattern was a loop.
+        chooseNextPattern();
+    }
+}
+
 void Murmuration::setIdle(bool idle)
 {
     if (idle_ == idle) {
         return;
     }
     idle_ = idle;
-    if (idle_ && isCircularPattern(current_)) {
+    if (!locked_ && idle_ && isCircularPattern(current_)) {
         // Blend away from a loop as soon as the pointer goes quiet.
         chooseNextPattern();
     }
