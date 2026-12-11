@@ -4,6 +4,7 @@
 
 #include <QDialog>
 
+class QCheckBox;
 class QComboBox;
 class QKeyEvent;
 class QLabel;
@@ -49,6 +50,7 @@ private:
     QLabel* speedValue_ = nullptr;
     QLabel* colorSpeedValue_ = nullptr;
     QPushButton* backgroundButton_ = nullptr;
+    QCheckBox* debugBox_ = nullptr;
     QLabel* configLabel_ = nullptr;
 };
 

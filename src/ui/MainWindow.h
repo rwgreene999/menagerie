@@ -43,6 +43,7 @@ private slots:
 
 private:
     void applySettings(const MenagerieSettings& settings);
+    void updateWindowTitle();
     void positionOptions(const QPoint& globalPosition);
 
     MenagerieWidget* menagerie_ = nullptr;

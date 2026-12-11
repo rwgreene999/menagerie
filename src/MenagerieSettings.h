@@ -47,6 +47,7 @@ struct MenagerieSettings {
     QString style = QStringLiteral("birds");
     QColor background = QColor(0x0b, 0x10, 0x20);
     bool fullscreen = false;
+    bool debug = false;
 
     void sanitize();
 };

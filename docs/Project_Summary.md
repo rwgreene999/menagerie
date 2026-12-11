@@ -103,6 +103,7 @@ menagerie
 | Move mouse | Lead the flock |
 | Quick mouse movement | Flock gathers around the pointer |
 | Left click inside the window | Open/close the options popup |
+| Right click inside the window | Pick a steering pattern or **Random** (automatic rotation) |
 | F11 | Toggle borderless fullscreen |
 | Esc | Close the popup, or leave fullscreen |
 | Ctrl+Q | Quit |
@@ -119,6 +120,7 @@ Options popup contents:
 - **Color speed** — 0.0× (static) to 3.0×.
 - **Background** — color picker.
 - **Full screen** — same as F11.
+- **Debug information** — show the active steering pattern in the window title.
 - **Reset**, **Save now**, **Close**, **Quit Menagerie**.
 
 Changes apply live and save automatically (debounced ~0.5 s); the popup also
@@ -141,6 +143,8 @@ menagerie [options]
 -b, --background <#rrggbb>  Background color (default #0b1020)
 -f, --fullscreen            Start full screen
     --windowed              Start windowed, overriding the saved setting
+    --debug                 Show the current steering pattern in the title
+    --no-debug              Hide debug information, overriding the saved setting
     --sprites <directory>   Use custom PNG sprites
     --config <file>         Use an alternate config file
     --reset-config          Reset saved settings to defaults

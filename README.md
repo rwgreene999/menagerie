@@ -29,6 +29,9 @@ this is just some fun code to practice having opencode write software for me.  T
   parked cursor.
 - Ten color patterns with adjustable color-change speed.
 - Click inside the window to open the options popup.
+- Right-click to lock a specific steering pattern, or choose **Random** to resume
+  automatic rotation.
+- Optional debug information shows the active steering pattern in the title bar.
 - Full-screen mode (F11) with no title bar or borders.
 - Virtual flight bounds are 20% larger than the visible window, so flock
   members can fly just outside the window and back in. Birds keep clear of the
@@ -77,6 +80,7 @@ ctest --test-dir build --output-on-failure
 | Move mouse | Lead the flock |
 | Quick mouse movement | Flock gathers around the pointer |
 | Left click inside the window | Open/close the options popup |
+| Right click inside the window | Choose a steering pattern, or **Random** to resume automatic rotation |
 | F11 | Toggle full screen (no title bar or borders) |
 | Esc | Close the popup, or leave full screen |
 | Ctrl+Q | Quit |
@@ -94,7 +98,11 @@ The options popup contains:
 - **Color speed** — 0.0× (static colors) to 3.0×.
 - **Background** — any color via the color picker.
 - **Full screen** — same as F11.
+- **Debug information** — show the active steering pattern in the window title.
 - **Reset**, **Save now**, **Close**, and **Quit Menagerie** buttons.
+
+The steering pattern normally rotates automatically. Pick a specific pattern from
+the right-click menu to hold it in place; choose **Random** to let it resume.
 
 Changes are applied live and saved automatically (debounced by about half a
 second). The **Save now** button writes immediately.
@@ -114,6 +122,8 @@ menagerie [options]
 -b, --background <#rrggbb>  Background color (default #0b1020)
 -f, --fullscreen            Start full screen
     --windowed              Start windowed, overriding the saved setting
+    --debug                 Show the current steering pattern in the title
+    --no-debug              Hide debug information, overriding the saved setting
     --sprites <directory>   Use custom PNG sprites
     --config <file>         Use an alternate config file
     --reset-config          Reset saved settings to defaults
@@ -158,6 +168,7 @@ background=#0b1020
 colorPattern=rainbow
 colorSpeed=1
 count=100
+debug=false
 formatVersion=3
 fullscreen=false
 neighborCap=64

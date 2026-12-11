@@ -34,6 +34,9 @@ struct CommandLine {
     bool fullscreenSet = false;
     bool fullscreen = false;
 
+    bool debugSet = false;
+    bool debug = false;
+
     QString spriteDirectory;
     QString configPath;
     bool resetConfig = false;

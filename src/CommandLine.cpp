@@ -63,6 +63,12 @@ bool CommandLine::parse(QApplication& application)
     const QCommandLineOption windowedOption = makeOption(
         {QStringLiteral("windowed")},
         QStringLiteral("Start windowed, overriding the saved setting."));
+    const QCommandLineOption debugOption = makeOption(
+        {QStringLiteral("debug")},
+        QStringLiteral("Show the current steering pattern in the window title."));
+    const QCommandLineOption noDebugOption = makeOption(
+        {QStringLiteral("no-debug")},
+        QStringLiteral("Hide debug information, overriding the saved setting."));
     const QCommandLineOption spritesOption = makeOption(
         {QStringLiteral("sprites")},
         QStringLiteral("Use PNG sprites from this directory."),
@@ -87,13 +93,18 @@ bool CommandLine::parse(QApplication& application)
 
     parser.addOptions({countOption, neighborCapOption, speedOption, patternOption, styleOption,
                        colorSpeedOption, backgroundOption, fullscreenOption, windowedOption,
-                       spritesOption, configOption, resetOption, noSaveOption,
-                       screenshotOption, smokeTestOption});
+                       debugOption, noDebugOption, spritesOption, configOption, resetOption,
+                       noSaveOption, screenshotOption, smokeTestOption});
 
     parser.process(application);
 
     if (parser.isSet(fullscreenOption) && parser.isSet(windowedOption)) {
         error_ = QStringLiteral("--fullscreen and --windowed cannot be used together");
+        return false;
+    }
+
+    if (parser.isSet(debugOption) && parser.isSet(noDebugOption)) {
+        error_ = QStringLiteral("--debug and --no-debug cannot be used together");
         return false;
     }
 
@@ -185,6 +196,11 @@ bool CommandLine::parse(QApplication& application)
         fullscreen = parser.isSet(fullscreenOption);
     }
 
+    if (parser.isSet(debugOption) || parser.isSet(noDebugOption)) {
+        debugSet = true;
+        debug = parser.isSet(debugOption);
+    }
+
     spriteDirectory = parser.value(spritesOption).trimmed();
     configPath = parser.value(configOption).trimmed();
     resetConfig = parser.isSet(resetOption);
@@ -220,6 +236,9 @@ void CommandLine::applyTo(MenagerieSettings& settings) const
     }
     if (fullscreenSet) {
         settings.fullscreen = fullscreen;
+    }
+    if (debugSet) {
+        settings.debug = debug;
     }
 }
 

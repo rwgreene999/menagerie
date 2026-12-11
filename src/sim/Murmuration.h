@@ -41,6 +41,11 @@ public:
     void chooseNextPattern();
     void setPattern(MenageriePattern pattern);
 
+    // Hold one pattern indefinitely, or resume the normal timed rotation.
+    void lockPattern(MenageriePattern pattern);
+    void unlockPattern();
+    bool isLocked() const { return locked_; }
+
     // When idle, avoid closed circular patterns (Swirl, Orbit, Vortex) and
     // switch away from one promptly.  The normal full pattern set resumes when
     // the pointer starts moving again.
@@ -69,6 +74,7 @@ private:
     float wanderAngle_ = 0.0f;
     float wanderSpeed_ = 0.55f;
     bool idle_ = false;
+    bool locked_ = false;
 };
 
 } // namespace menagerie
