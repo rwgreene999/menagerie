@@ -34,7 +34,7 @@ bool CommandLine::parse(QApplication& application)
         QStringLiteral("count"));
     const QCommandLineOption neighborCapOption = makeOption(
         {QStringLiteral("k"), QStringLiteral("neighbor-cap")},
-        QStringLiteral("Maximum neighbours considered per member (16-256, default 64)."),
+        QStringLiteral("Maximum neighbours considered per member (8-512, default 64)."),
         QStringLiteral("count"));
     const QCommandLineOption speedOption = makeOption(
         {QStringLiteral("s"), QStringLiteral("speed")},

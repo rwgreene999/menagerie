@@ -16,6 +16,8 @@ enum class MenageriePattern {
     Ribbon,
     Vortex,
     Wander,
+    Cascade,
+    Helix,
     Count
 };
 

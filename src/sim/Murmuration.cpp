@@ -14,21 +14,23 @@ float smoothstep(float t)
 }
 
 const std::array<const char*, static_cast<int>(MenageriePattern::Count)> kLabels = {
-    "Drift", "Swirl", "Pulse", "Scatter", "Orbit", "Ribbon", "Vortex", "Wander",
+    "Drift", "Swirl", "Pulse",  "Scatter", "Orbit",
+    "Ribbon", "Vortex", "Wander", "Cascade", "Helix",
 };
 
 bool isCircularPattern(MenageriePattern pattern)
 {
     return pattern == MenageriePattern::Swirl || pattern == MenageriePattern::Orbit
-           || pattern == MenageriePattern::Vortex;
+           || pattern == MenageriePattern::Vortex || pattern == MenageriePattern::Helix;
 }
 
-const std::array<MenageriePattern, 5> kIdlePatterns = {
+const std::array<MenageriePattern, 6> kIdlePatterns = {
     MenageriePattern::Drift,
     MenageriePattern::Pulse,
     MenageriePattern::Scatter,
     MenageriePattern::Ribbon,
     MenageriePattern::Wander,
+    MenageriePattern::Cascade,
 };
 
 } // namespace
@@ -206,6 +208,16 @@ Vec2 Murmuration::patternSteering(MenageriePattern pattern,
     case MenageriePattern::Wander: {
         const Vec2 direction(std::cos(wanderAngle_), std::sin(wanderAngle_));
         return direction * (0.75f + 0.25f * std::sin(phase_ * 0.7f));
+    }
+    case MenageriePattern::Cascade: {
+        // A travelling wave that flows downward with a sideways ripple.
+        const float wave = std::sin((position.x - center.x) * 0.016f - phase_ * 1.8f);
+        return Vec2(wave * 0.85f, 0.65f);
+    }
+    case MenageriePattern::Helix: {
+        // Corkscrew: tangential swirl plus a vertical bob along the body.
+        const float bob = std::sin(phase_ * 2.1f + (position.y - center.y) * 0.011f);
+        return tangent * 0.90f + Vec2(0.0f, bob * 0.80f);
     }
     case MenageriePattern::Count:
         break;
