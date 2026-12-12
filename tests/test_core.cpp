@@ -112,8 +112,8 @@ void testConfigRoundTrip()
     CHECK(kMaxBirds == 5000);
     CHECK(kMinBirds == 10);
     CHECK(kDefaultNeighborCap == 64);
-    CHECK(kMinNeighborCap == 16);
-    CHECK(kMaxNeighborCap == 256);
+    CHECK(kMinNeighborCap == 8);
+    CHECK(kMaxNeighborCap == 512);
     CHECK(clampNeighborCap(0) == kMinNeighborCap);
     CHECK(clampNeighborCap(9999) == kMaxNeighborCap);
     CHECK(clampNeighborCap(128) == 128);
@@ -250,6 +250,7 @@ void testIdleMurmuration()
         CHECK(pattern != MenageriePattern::Swirl);
         CHECK(pattern != MenageriePattern::Orbit);
         CHECK(pattern != MenageriePattern::Vortex);
+        CHECK(pattern != MenageriePattern::Helix);
         CHECK(pattern != MenageriePattern::Count);
         sawPattern = sawPattern || pattern != MenageriePattern::Drift;
     }
@@ -260,6 +261,30 @@ void testIdleMurmuration()
     murmuration.setPattern(MenageriePattern::Orbit);
     murmuration.setIdle(true);
     CHECK(murmuration.pattern() != MenageriePattern::Orbit);
+}
+
+void testNewSteeringPatterns()
+{
+    using namespace menagerie;
+
+    const MenageriePattern patterns[] = {
+        MenageriePattern::Cascade,
+        MenageriePattern::Helix,
+    };
+
+    for (MenageriePattern pattern : patterns) {
+        Murmuration murmuration(0x77u);
+        murmuration.setPattern(pattern);
+        CHECK(murmuration.pattern() == pattern);
+        CHECK(!patternLabel(pattern).isEmpty());
+        CHECK(patternLabel(pattern) != QStringLiteral("Drift"));
+
+        const Vec2 steering =
+            murmuration.steering(Vec2(25.0f, 10.0f), Vec2(0.0f, 0.0f), 60.0f);
+        CHECK(steering.lengthSquared() > 1.0e-6f);
+        CHECK(std::isfinite(steering.x));
+        CHECK(std::isfinite(steering.y));
+    }
 }
 
 void testLockedMurmuration()
@@ -391,6 +416,7 @@ int main(int argc, char* argv[])
     testSimulation();
     testMurmuration();
     testIdleMurmuration();
+    testNewSteeringPatterns();
     testLockedMurmuration();
     testSpatialGridQuery();
     testAtlas();

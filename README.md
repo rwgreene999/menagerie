@@ -19,11 +19,12 @@ this is just some fun code to practice having opencode write software for me.  T
   bats, tail-swim animation for fish, and small glowing sprites for dots.
 - Built-in flock styles: **Birds**, **Bats**, **Small dots** and **Fish**.
 - Boids-style simulation: separation, alignment, cohesion and mouse seeking.
-- Adjustable neighbour cap (16–256, default 64) that keeps dense flocks fast;
+- Adjustable neighbour cap (8–512, default 64) that keeps dense flocks fast;
   it can be changed live from the options popup or with `--neighbor-cap`.
 - Fast mouse movement makes the flock gather tightly around the pointer.
 - Every 8.75–17.5 seconds the flock switches to a different random murmuration
-  pattern: Drift, Swirl, Pulse, Scatter, Orbit, Ribbon, Vortex or Wander.
+  pattern: Drift, Swirl, Pulse, Scatter, Orbit, Ribbon, Vortex, Wander, Cascade
+  or Helix.
 - When the mouse stops moving, pointer attraction fades out and the flock avoids
   closed circular patterns, so it drifts naturally instead of orbiting the
   parked cursor.
@@ -89,7 +90,7 @@ The options popup contains:
 
 - **Flock size** — 10 to 5000 items, default 100. Drag the slider for a small
   flock up to the full 5000-item flock, or type an exact value.
-- **Neighbor cap** — 16 to 256 neighbours per member, default 64. Lower values
+- **Neighbor cap** — 8 to 512 neighbours per member, default 64. Lower values
   are faster when the flock is dense; changes apply immediately.
 - **Flock style** — Birds, Bats, Small dots, or Fish.
 - **Color pattern** — Rainbow, Warm sunset, Cool breeze, Ocean, Fire, Forest,
@@ -113,7 +114,7 @@ second). The **Save now** button writes immediately.
 menagerie [options]
 
 -n, --count <count>         Flock size (10-5000, default 100)
--k, --neighbor-cap <count>  Max neighbours per member (16-256, default 64)
+-k, --neighbor-cap <count>  Max neighbours per member (8-512, default 64)
 -s, --speed <factor>        Flock speed multiplier (0.2-3.0, default 1.0)
 -p, --pattern <pattern>     rainbow, warm, cool, ocean, fire, forest, neon,
                             pastel, mono, original

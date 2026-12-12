@@ -36,7 +36,7 @@ boids logic can be read, unit-tested and reused on its own.
 | Bird, bat, fish and small-dot styles | `MenagerieStyle` selects one of four built-in sprite packs (`birds`, `bats`, `dots`, `fish`). |
 | Flock follows the mouse | Boids mouse-seeking force, dominant over flocking forces. |
 | Avoid collisions / murmuration | Separation, alignment, cohesion + separation radius; spatial grid for neighbour queries. |
-| Stay smooth with dense, large flocks | Live-adjustable neighbour cap (16–256, default 64) limits candidates before the boids math, with per-member sampling offsets so dense clusters stay varied. |
+| Stay smooth with dense, large flocks | Live-adjustable neighbour cap (8–512, default 64) limits candidates before the boids math, with per-member sampling offsets so dense clusters stay varied. |
 | Fast mouse movement → gather | Pointer speed mapped to a `gather_` factor that raises cohesion and mouse-seeking strength. |
 | Random murmuration patterns over time | `Murmuration` picks a new pattern every 8.75–17.5 s and smooth-blends the transition. |
 | Virtual bounds 20% larger than window | Bounds are 1.2× window in each dimension (10% margin beyond every edge). Birds reserve the bottom 10% as ground and fish reserve the top 10% as surface, so those styles never enter that band and their vertical extent is 1.0× the window. |
@@ -111,7 +111,7 @@ menagerie
 Options popup contents:
 
 - **Flock size** — slider plus number box, 10 to 5000, default 100.
-- **Neighbor cap** — 16 to 256 neighbours per member, default 64; lower values
+- **Neighbor cap** — 8 to 512 neighbours per member, default 64; lower values
   speed up dense flocks and apply immediately.
 - **Flock style** — Birds, Bats, Small dots, Fish.
 - **Color pattern** — Rainbow, Warm sunset, Cool breeze, Ocean, Fire, Forest,
@@ -134,7 +134,7 @@ writes on close/exit.
 menagerie [options]
 
 -n, --count <count>         Flock size (10-5000, default 100)
--k, --neighbor-cap <count>  Max neighbours per member (16-256, default 64)
+-k, --neighbor-cap <count>  Max neighbours per member (8-512, default 64)
 -s, --speed <factor>        Flock speed multiplier (0.2-3.0, default 1.0)
 -p, --pattern <pattern>     rainbow, warm, cool, ocean, fire, forest, neon,
                             pastel, mono, original
@@ -254,7 +254,7 @@ sanitised defaults; a hand-edited file cannot put the app into an invalid state.
 Constants in `MenagerieSimulation.cpp` (per second, scaled by the speed multiplier):
 
 - Neighbour radius 74 px; separation radius 22 px.
-- Neighbour cap 16–256 (default 64). The spatial-grid query samples at most the
+- Neighbour cap 8–512 (default 64). The spatial-grid query samples at most the
   cap value evenly across nearby cells, using a per-member phase, before the
   separation/alignment/cohesion math runs. Raising it improves fidelity; lowering
   it improves frame rate in dense flocks.
@@ -273,7 +273,8 @@ Constants in `MenagerieSimulation.cpp` (per second, scaled by the speed multipli
 Murmuration patterns (`Murmuration.cpp`), chosen at random every 8.75–17.5 s with a
 smooth blend (~1.6 s):
 
-`Drift`, `Swirl`, `Pulse`, `Scatter`, `Orbit`, `Ribbon`, `Vortex`, `Wander`.
+`Drift`, `Swirl`, `Pulse`, `Scatter`, `Orbit`, `Ribbon`, `Vortex`, `Wander`,
+`Cascade`, `Helix`.
 
 Virtual bounds: `QRectF(-0.10·W, -0.10·H, 1.20·W, 1.20·H)` recomputed on resize
 and fullscreen, so birds may leave the visible window and return.

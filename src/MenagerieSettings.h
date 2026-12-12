@@ -12,8 +12,8 @@ namespace menagerie {
 // group, while the maximum supports large displays and dense demonstrations.
 inline constexpr int kMinBirds = 10;
 inline constexpr int kMaxBirds = 5000;
-inline constexpr int kMinNeighborCap = 16;
-inline constexpr int kMaxNeighborCap = 256;
+inline constexpr int kMinNeighborCap = 8;
+inline constexpr int kMaxNeighborCap = 512;
 inline constexpr int kDefaultNeighborCap = 64;
 inline constexpr double kMinSpeed = 0.2;
 inline constexpr double kMaxSpeed = 3.0;
