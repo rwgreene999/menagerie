@@ -47,8 +47,10 @@ private:
     QComboBox* styleBox_ = nullptr;
     QSlider* speedSlider_ = nullptr;
     QSlider* colorSpeedSlider_ = nullptr;
+    QSlider* mouseToleranceSlider_ = nullptr;
     QLabel* speedValue_ = nullptr;
     QLabel* colorSpeedValue_ = nullptr;
+    QLabel* mouseToleranceValue_ = nullptr;
     QPushButton* backgroundButton_ = nullptr;
     QCheckBox* debugBox_ = nullptr;
     QLabel* configLabel_ = nullptr;

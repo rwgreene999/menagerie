@@ -53,6 +53,10 @@ bool CommandLine::parse(QApplication& application)
         {QStringLiteral("c"), QStringLiteral("color-speed")},
         QStringLiteral("Color change speed (0.0-3.0, default 1.0)."),
         QStringLiteral("factor"));
+    const QCommandLineOption mouseToleranceOption = makeOption(
+        {QStringLiteral("mouse-tolerance")},
+        QStringLiteral("How close flock members try to get to the mouse (0-400, default 60)."),
+        QStringLiteral("pixels"));
     const QCommandLineOption backgroundOption = makeOption(
         {QStringLiteral("b"), QStringLiteral("background")},
         QStringLiteral("Background color as #rrggbb (default #0b1020)."),
@@ -92,9 +96,9 @@ bool CommandLine::parse(QApplication& application)
         QStringLiteral("Start briefly and exit (used by packaging tests)."));
 
     parser.addOptions({countOption, neighborCapOption, speedOption, patternOption, styleOption,
-                       colorSpeedOption, backgroundOption, fullscreenOption, windowedOption,
-                       debugOption, noDebugOption, spritesOption, configOption, resetOption,
-                       noSaveOption, screenshotOption, smokeTestOption});
+                       colorSpeedOption, mouseToleranceOption, backgroundOption, fullscreenOption,
+                       windowedOption, debugOption, noDebugOption, spritesOption, configOption,
+                       resetOption, noSaveOption, screenshotOption, smokeTestOption});
 
     parser.process(application);
 
@@ -158,6 +162,19 @@ bool CommandLine::parse(QApplication& application)
         }
         colorSpeedSet = true;
         colorSpeed = value;
+    }
+
+    if (parser.isSet(mouseToleranceOption)) {
+        bool ok = false;
+        const double value = parser.value(mouseToleranceOption).toDouble(&ok);
+        if (!ok || value < kMinMouseTolerance || value > kMaxMouseTolerance) {
+            error_ = QStringLiteral("--mouse-tolerance must be between %1 and %2")
+                         .arg(kMinMouseTolerance)
+                         .arg(kMaxMouseTolerance);
+            return false;
+        }
+        mouseToleranceSet = true;
+        mouseTolerance = value;
     }
 
     if (parser.isSet(patternOption)) {
@@ -224,6 +241,9 @@ void CommandLine::applyTo(MenagerieSettings& settings) const
     }
     if (colorSpeedSet) {
         settings.colorSpeed = colorSpeed;
+    }
+    if (mouseToleranceSet) {
+        settings.mouseTolerance = mouseTolerance;
     }
     if (patternSet) {
         settings.pattern = pattern;

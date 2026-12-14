@@ -80,6 +80,7 @@ void MenagerieSettings::sanitize()
     neighborCap = clampNeighborCap(neighborCap);
     speed = clampSpeed(speed);
     colorSpeed = clampColorSpeed(colorSpeed);
+    mouseTolerance = clampMouseTolerance(mouseTolerance);
 
     if (!ColorPalette::isKnownKey(pattern)) {
         pattern = ColorPalette::key(ColorPalette::Rainbow);
