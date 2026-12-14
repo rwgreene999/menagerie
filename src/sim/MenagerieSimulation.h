@@ -25,6 +25,7 @@ public:
     void setMouse(const Vec2& position, float speedPixelsPerSecond);
     void setSpeedMultiplier(float multiplier);
     void setNeighborCap(int cap);
+    void setMouseTolerance(float tolerance);
     void update(float deltaSeconds);
 
     int count() const { return static_cast<int>(birds_.size()); }
@@ -65,6 +66,7 @@ private:
     float mouseIdleSeconds_ = 0.0f;
     float gather_ = 0.0f;
     float speedMultiplier_ = 1.0f;
+    float mouseTolerance_ = static_cast<float>(kDefaultMouseTolerance);
     int neighborCap_ = kDefaultNeighborCap;
     int shapeCount_ = 4;
     SpatialGrid grid_;

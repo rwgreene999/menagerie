@@ -59,6 +59,7 @@ void MenagerieWidget::applySettings(const MenagerieSettings& settings)
     simulation_.setCount(settings_.count);
     simulation_.setNeighborCap(settings_.neighborCap);
     simulation_.setSpeedMultiplier(static_cast<float>(settings_.speed));
+    simulation_.setMouseTolerance(static_cast<float>(settings_.mouseTolerance));
 
     // Rebuilding the tint cache is the expensive part of a settings change, so
     // only do it when the pattern actually changes.

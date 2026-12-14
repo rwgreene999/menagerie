@@ -19,6 +19,9 @@ inline constexpr double kMinSpeed = 0.2;
 inline constexpr double kMaxSpeed = 3.0;
 inline constexpr double kMinColorSpeed = 0.0;
 inline constexpr double kMaxColorSpeed = 3.0;
+inline constexpr double kMinMouseTolerance = 0.0;
+inline constexpr double kMaxMouseTolerance = 400.0;
+inline constexpr double kDefaultMouseTolerance = 60.0;
 
 // Built-in sprite packs.  An external --sprites directory still takes
 // precedence over the selected style.
@@ -43,6 +46,7 @@ struct MenagerieSettings {
     int neighborCap = kDefaultNeighborCap;
     double speed = 1.0;
     double colorSpeed = 1.0;
+    double mouseTolerance = kDefaultMouseTolerance;
     QString pattern = QStringLiteral("rainbow");
     QString style = QStringLiteral("birds");
     QColor background = QColor(0x0b, 0x10, 0x20);
@@ -72,6 +76,12 @@ inline double clampColorSpeed(double value)
 {
     return value < kMinColorSpeed ? kMinColorSpeed
                                   : (value > kMaxColorSpeed ? kMaxColorSpeed : value);
+}
+
+inline double clampMouseTolerance(double value)
+{
+    return value < kMinMouseTolerance ? kMinMouseTolerance
+                                      : (value > kMaxMouseTolerance ? kMaxMouseTolerance : value);
 }
 
 } // namespace menagerie

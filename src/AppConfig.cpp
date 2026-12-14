@@ -37,6 +37,8 @@ MenagerieSettings load(const QString& path)
     settings.speed = file.value(QStringLiteral("speed"), settings.speed).toDouble();
     settings.colorSpeed =
         file.value(QStringLiteral("colorSpeed"), settings.colorSpeed).toDouble();
+    settings.mouseTolerance =
+        file.value(QStringLiteral("mouseTolerance"), settings.mouseTolerance).toDouble();
     settings.pattern = file.value(QStringLiteral("colorPattern"), settings.pattern).toString();
     settings.style = file.value(QStringLiteral("style"), settings.style).toString();
     const QString background =
@@ -62,6 +64,7 @@ bool save(const QString& path, const MenagerieSettings& settings)
     file.setValue(QStringLiteral("neighborCap"), settings.neighborCap);
     file.setValue(QStringLiteral("speed"), settings.speed);
     file.setValue(QStringLiteral("colorSpeed"), settings.colorSpeed);
+    file.setValue(QStringLiteral("mouseTolerance"), settings.mouseTolerance);
     file.setValue(QStringLiteral("colorPattern"), settings.pattern);
     file.setValue(QStringLiteral("style"), settings.style);
     file.setValue(QStringLiteral("background"), settings.background.name());

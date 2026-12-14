@@ -127,6 +127,22 @@ OptionsDialog::OptionsDialog(QWidget* parent)
     speedLayout->addWidget(speedValue_);
     form->addRow(QStringLiteral("Flock speed"), speedRow);
 
+    auto* toleranceRow = new QWidget(this);
+    auto* toleranceLayout = new QHBoxLayout(toleranceRow);
+    toleranceLayout->setContentsMargins(0, 0, 0, 0);
+    toleranceLayout->setSpacing(10);
+    mouseToleranceSlider_ = new QSlider(Qt::Horizontal, toleranceRow);
+    mouseToleranceSlider_->setRange(static_cast<int>(kMinMouseTolerance),
+                                    static_cast<int>(kMaxMouseTolerance));
+    mouseToleranceSlider_->setToolTip(
+        QStringLiteral("How close flock members try to get to the mouse pointer (0 allows piling on)."));
+    mouseToleranceValue_ = new QLabel(toleranceRow);
+    mouseToleranceValue_->setMinimumWidth(48);
+    mouseToleranceValue_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    toleranceLayout->addWidget(mouseToleranceSlider_, 1);
+    toleranceLayout->addWidget(mouseToleranceValue_);
+    form->addRow(QStringLiteral("Mouse tolerance"), toleranceRow);
+
     auto* colorRow = new QWidget(this);
     auto* colorLayout = new QHBoxLayout(colorRow);
     colorLayout->setContentsMargins(0, 0, 0, 0);
@@ -220,6 +236,11 @@ OptionsDialog::OptionsDialog(QWidget* parent)
         updateValueLabels();
         emitChanged();
     });
+    connect(mouseToleranceSlider_, &QSlider::valueChanged, this, [this](int value) {
+        settings_.mouseTolerance = static_cast<double>(value);
+        updateValueLabels();
+        emitChanged();
+    });
     connect(colorSpeedSlider_, &QSlider::valueChanged, this, [this](int value) {
         settings_.colorSpeed = value / 100.0;
         updateValueLabels();
@@ -260,6 +281,7 @@ void OptionsDialog::setSettings(const MenagerieSettings& settings, const QString
     const QSignalBlocker blockStyle(styleBox_);
     const QSignalBlocker blockSpeed(speedSlider_);
     const QSignalBlocker blockColorSpeed(colorSpeedSlider_);
+    const QSignalBlocker blockMouseTolerance(mouseToleranceSlider_);
     const QSignalBlocker blockDebug(debugBox_);
 
     countBox_->setValue(settings_.count);
@@ -274,6 +296,7 @@ void OptionsDialog::setSettings(const MenagerieSettings& settings, const QString
 
     speedSlider_->setValue(static_cast<int>(std::lround(settings_.speed * 100.0)));
     colorSpeedSlider_->setValue(static_cast<int>(std::lround(settings_.colorSpeed * 100.0)));
+    mouseToleranceSlider_->setValue(static_cast<int>(std::lround(settings_.mouseTolerance)));
     debugBox_->setChecked(settings_.debug);
 
     updateValueLabels();
@@ -313,6 +336,7 @@ void OptionsDialog::updateValueLabels()
         colorSpeedValue_->setText(
             QStringLiteral("%1x").arg(colorSpeedSlider_->value() / 100.0, 0, 'f', 1));
     }
+    mouseToleranceValue_->setText(QStringLiteral("%1 px").arg(mouseToleranceSlider_->value()));
 }
 
 void OptionsDialog::updateBackgroundButton()

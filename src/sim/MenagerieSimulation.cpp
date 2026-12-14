@@ -20,8 +20,8 @@ constexpr float kHalfPi = 1.57079632679f;
 // fade avoids a rotating ring around a parked cursor and lets the murmuration
 // patterns take over naturally.
 constexpr float kMouseIdleSpeed = 30.0f;
-constexpr float kMouseIdleFadeStart = 1.2f;
-constexpr float kMouseIdleFadeEnd = 2.6f;
+constexpr float kMouseIdleFadeStart = 2.4f;
+constexpr float kMouseIdleFadeEnd = 5.2f;
 
 float smoothstep(float t)
 {
@@ -123,6 +123,11 @@ void MenagerieSimulation::setNeighborCap(int cap)
     neighborCap_ = clampNeighborCap(cap);
 }
 
+void MenagerieSimulation::setMouseTolerance(float tolerance)
+{
+    mouseTolerance_ = static_cast<float>(clampMouseTolerance(static_cast<double>(tolerance)));
+}
+
 void MenagerieSimulation::update(float deltaSeconds)
 {
     const float dt = std::clamp(deltaSeconds, 0.0f, 0.05f);
@@ -218,12 +223,35 @@ void MenagerieSimulation::update(float deltaSeconds)
         // Mouse seeking.  It dominates when the pointer is moving quickly so
         // the flock visibly gathers on the cursor.  Once the pointer has been
         // still for a while, the influence fades out so the flock does not keep
-        // orbiting a parked cursor.
+        // orbiting a parked cursor.  Members aim for a ring around the pointer
+        // (mouseTolerance_) rather than piling directly on top of it.
         const Vec2 toMouse = mouse_ - bird.position;
-        if (mouseInfluence > 0.001f && toMouse.lengthSquared() > 1.0e-6f) {
-            const Vec2 desired = toMouse.normalized() * maxSpeed;
-            acceleration += (desired - bird.velocity).limited(maxForce)
-                            * (0.95f + 2.30f * gather_) * mouseInfluence;
+        const float mouseDistanceSquared = toMouse.lengthSquared();
+        if (mouseInfluence > 0.001f && mouseDistanceSquared > 1.0e-6f) {
+            const float mouseDistance = std::sqrt(mouseDistanceSquared);
+            const float tolerance = mouseTolerance_;
+            if (tolerance <= 1.0f || mouseDistance > tolerance) {
+                float blend = 1.0f;
+                if (tolerance > 1.0f) {
+                    const float ramp = std::max(18.0f, tolerance * 0.45f);
+                    blend = smoothstep((mouseDistance - tolerance) / ramp);
+                }
+                const Vec2 desired = toMouse.normalized() * maxSpeed;
+                acceleration += (desired - bird.velocity).limited(maxForce)
+                                * (0.95f + 2.30f * gather_) * mouseInfluence * blend;
+            } else {
+                const float ramp = std::max(18.0f, tolerance * 0.45f);
+                const float blend = smoothstep((tolerance - mouseDistance) / ramp);
+                const Vec2 desired = (toMouse / mouseDistance) * -maxSpeed;
+                acceleration += (desired - bird.velocity).limited(maxForce)
+                                * (0.90f + 1.10f * gather_) * mouseInfluence * blend;
+            }
+        } else if (mouseInfluence > 0.001f && mouseTolerance_ > 1.0f) {
+            // Exactly on top of the pointer: nudge outward along the heading.
+            const Vec2 outward(std::cos(bird.heading), std::sin(bird.heading));
+            if (outward.lengthSquared() > 1.0e-6f) {
+                acceleration += outward.normalized() * maxForce * 0.90f * mouseInfluence;
+            }
         }
 
         const Vec2 pattern = murmuration_.steering(bird.position, flockCenter, flockRadius);

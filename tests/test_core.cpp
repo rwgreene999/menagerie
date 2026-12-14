@@ -89,6 +89,7 @@ void testConfigRoundTrip()
     original.neighborCap = 200;
     original.speed = 2.2;
     original.colorSpeed = 0.45;
+    original.mouseTolerance = 123.0;
     original.pattern = QStringLiteral("ocean");
     original.style = QStringLiteral("bats");
     original.background = QColor(QStringLiteral("#123456"));
@@ -103,6 +104,7 @@ void testConfigRoundTrip()
     CHECK(loaded.neighborCap == original.neighborCap);
     CHECK_NEAR(loaded.speed, original.speed, 1.0e-6);
     CHECK_NEAR(loaded.colorSpeed, original.colorSpeed, 1.0e-6);
+    CHECK_NEAR(loaded.mouseTolerance, original.mouseTolerance, 1.0e-6);
     CHECK(loaded.pattern == original.pattern);
     CHECK(loaded.style == original.style);
     CHECK(loaded.background == original.background);
@@ -117,6 +119,12 @@ void testConfigRoundTrip()
     CHECK(clampNeighborCap(0) == kMinNeighborCap);
     CHECK(clampNeighborCap(9999) == kMaxNeighborCap);
     CHECK(clampNeighborCap(128) == 128);
+    CHECK(kDefaultMouseTolerance == 60.0);
+    CHECK(kMinMouseTolerance == 0.0);
+    CHECK(kMaxMouseTolerance == 400.0);
+    CHECK(clampMouseTolerance(-5.0) == kMinMouseTolerance);
+    CHECK(clampMouseTolerance(9999.0) == kMaxMouseTolerance);
+    CHECK(clampMouseTolerance(75.0) == 75.0);
     CHECK(menagerieStyleKeys().size() == static_cast<int>(MenagerieStyle::Count));
     CHECK(menagerieStyleDisplayNames().size() == static_cast<int>(MenagerieStyle::Count));
     CHECK(isKnownMenagerieStyle(QStringLiteral("birds")));
@@ -137,6 +145,7 @@ void testConfigRoundTrip()
     broken.neighborCap = 99999;
     broken.speed = -5.0;
     broken.colorSpeed = 9.0;
+    broken.mouseTolerance = 9999.0;
     broken.pattern = QStringLiteral("unknown");
     broken.style = QStringLiteral("fishheads");
     broken.background = QColor();
@@ -145,6 +154,7 @@ void testConfigRoundTrip()
     CHECK(broken.neighborCap == kMaxNeighborCap);
     CHECK_NEAR(broken.speed, kMinSpeed, 1.0e-9);
     CHECK_NEAR(broken.colorSpeed, kMaxColorSpeed, 1.0e-9);
+    CHECK_NEAR(broken.mouseTolerance, kMaxMouseTolerance, 1.0e-9);
     CHECK(broken.pattern == QStringLiteral("rainbow"));
     CHECK(broken.style == QStringLiteral("birds"));
     CHECK(broken.background.isValid());
@@ -201,6 +211,42 @@ void testSimulation()
     simulation.setMouse(Vec2(600.0f, 400.0f), 1200.0f);
     simulation.update(1.0f / 60.0f);
     CHECK(!simulation.murmuration().isIdle());
+
+    // Mouse tolerance: with an active pointer, a larger tolerance keeps the
+    // flock farther from the mouse than tolerance 0 does.
+    {
+        MenagerieSimulation tight;
+        tight.reset(120, bounds, 0x42u);
+        tight.setSpeedMultiplier(1.0f);
+        tight.setMouseTolerance(0.0f);
+        for (int step = 0; step < 900; ++step) {
+            tight.setMouse(Vec2(600.0f, 400.0f), 900.0f);
+            tight.update(1.0f / 60.0f);
+        }
+
+        MenagerieSimulation spaced;
+        spaced.reset(120, bounds, 0x42u);
+        spaced.setSpeedMultiplier(1.0f);
+        spaced.setMouseTolerance(100.0f);
+        for (int step = 0; step < 900; ++step) {
+            spaced.setMouse(Vec2(600.0f, 400.0f), 900.0f);
+            spaced.update(1.0f / 60.0f);
+        }
+
+        auto averageDistanceToMouse = [](const MenagerieSimulation& sim, const Vec2& mouse) {
+            float total = 0.0f;
+            for (int i = 0; i < sim.count(); ++i) {
+                total += sim.position(i).distance(mouse);
+            }
+            return total / static_cast<float>(sim.count());
+        };
+
+        const Vec2 mouse(600.0f, 400.0f);
+        const float tightDistance = averageDistanceToMouse(tight, mouse);
+        const float spacedDistance = averageDistanceToMouse(spaced, mouse);
+        CHECK(spacedDistance > tightDistance + 10.0f);
+        CHECK(spacedDistance > 35.0f);
+    }
 
     // Growing and shrinking the flock keeps the count consistent.
     simulation.setCount(100);

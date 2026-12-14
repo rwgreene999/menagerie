@@ -22,6 +22,9 @@ struct CommandLine {
     bool colorSpeedSet = false;
     double colorSpeed = 1.0;
 
+    bool mouseToleranceSet = false;
+    double mouseTolerance = kDefaultMouseTolerance;
+
     bool patternSet = false;
     QString pattern;
 

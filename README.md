@@ -21,7 +21,7 @@ this is just some fun code to practice having opencode write software for me.  T
 - Boids-style simulation: separation, alignment, cohesion and mouse seeking.
 - Adjustable neighbour cap (8–512, default 64) that keeps dense flocks fast;
   it can be changed live from the options popup or with `--neighbor-cap`.
-- Fast mouse movement makes the flock gather tightly around the pointer.
+- Fast mouse movement makes the flock gather around the pointer, while a configurable mouse tolerance keeps members from piling directly on top of it.
 - Every 8.75–17.5 seconds the flock switches to a different random murmuration
   pattern: Drift, Swirl, Pulse, Scatter, Orbit, Ribbon, Vortex, Wander, Cascade
   or Helix.
@@ -96,6 +96,8 @@ The options popup contains:
 - **Color pattern** — Rainbow, Warm sunset, Cool breeze, Ocean, Fire, Forest,
   Neon, Pastel, Monochrome, or Original art (no tinting).
 - **Flock speed** — 0.2× to 3.0×.
+- **Mouse tolerance** — 0 to 400 px, default 60. Sets how close flock members
+  try to get to the mouse pointer (0 allows them to pile on the cursor).
 - **Color speed** — 0.0× (static colors) to 3.0×.
 - **Background** — any color via the color picker.
 - **Full screen** — same as F11.
@@ -120,6 +122,7 @@ menagerie [options]
                             pastel, mono, original
 -t, --flock-style <style>   Flock style: birds, bats, dots or fish (default birds)
 -c, --color-speed <factor>  Color change speed (0-3.0, default 1.0)
+    --mouse-tolerance <px>  Mouse keep-away distance (0-400, default 60)
 -b, --background <#rrggbb>  Background color (default #0b1020)
 -f, --fullscreen            Start full screen
     --windowed              Start windowed, overriding the saved setting
@@ -172,6 +175,7 @@ count=100
 debug=false
 formatVersion=3
 fullscreen=false
+mouseTolerance=60
 neighborCap=64
 speed=1
 style=birds
