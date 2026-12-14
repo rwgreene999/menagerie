@@ -9,7 +9,7 @@ dots.
 ![Menagerie screenshot](docs/screenshot.png)
 
 # personal note: 
-this is just some fun code to practice having opencode write software for me.  There were 10 updates to the original request over the course of an afternoon before I decided to push to github.  
+this is just some fun code to practice having opencode write software for me.  There were 10 updates to the original request over the course of an afternoon before I decided to push to github.  After the initial post, I updated with minor changes as indicated by github records. 
 
 
 
@@ -90,7 +90,7 @@ The options popup contains:
 
 - **Flock size** — 10 to 5000 items, default 100. Drag the slider for a small
   flock up to the full 5000-item flock, or type an exact value.
-- **Neighbor cap** — 8 to 512 neighbours per member, default 64. Lower values
+- **Neighbor cap** — 8 to 512 neighbors per member, default 64. Lower values
   are faster when the flock is dense; changes apply immediately.
 - **Flock style** — Birds, Bats, Small dots, or Fish.
 - **Color pattern** — Rainbow, Warm sunset, Cool breeze, Ocean, Fire, Forest,

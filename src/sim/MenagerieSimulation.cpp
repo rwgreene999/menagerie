@@ -272,19 +272,28 @@ void MenagerieSimulation::update(float deltaSeconds)
         const float top = static_cast<float>(bounds_.top());
         const float bottom = static_cast<float>(bounds_.bottom());
 
+        bool bounced = false;
         if (bird.position.x < left) {
             bird.position.x = left;
-            bird.velocity.x = std::abs(bird.velocity.x) * 0.45f;
+            bird.velocity.x = std::abs(bird.velocity.x);
+            bounced = true;
         } else if (bird.position.x > right) {
             bird.position.x = right;
-            bird.velocity.x = -std::abs(bird.velocity.x) * 0.45f;
+            bird.velocity.x = -std::abs(bird.velocity.x);
+            bounced = true;
         }
         if (bird.position.y < top) {
             bird.position.y = top;
-            bird.velocity.y = std::abs(bird.velocity.y) * 0.45f;
+            bird.velocity.y = std::abs(bird.velocity.y);
+            bounced = true;
         } else if (bird.position.y > bottom) {
             bird.position.y = bottom;
-            bird.velocity.y = -std::abs(bird.velocity.y) * 0.45f;
+            bird.velocity.y = -std::abs(bird.velocity.y);
+            bounced = true;
+        }
+        if (bounced) {
+            // Reflect away at the inverse angle of impact, with a small energy loss.
+            bird.velocity *= 0.80f;
         }
 
         if (bird.velocity.lengthSquared() > 9.0f) {
