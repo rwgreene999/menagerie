@@ -34,7 +34,7 @@ this is just some fun code to practice having opencode write software for me.  T
   automatic rotation.
 - Optional debug information shows the active steering pattern in the title bar.
 - Full-screen mode (F11) with no title bar or borders.
-- Virtual flight bounds are 20% larger than the visible window, so flock
+- Virtual flight bounds are 10% larger than the visible window, so flock
   members can fly just outside the window and back in. Birds keep clear of the
   bottom of the window (the ground) and fish keep clear of the top (the
   surface).
@@ -231,7 +231,7 @@ version without touching the simulation or rendering code.
 ## Full screen and virtual bounds
 
 In windowed mode the physical window is the visible area. By default the
-simulation's virtual bounds are 1.2× the window in each dimension: 10% beyond
+simulation's virtual bounds are 1.1× the window in each dimension: 5% beyond
 every edge, so members may disappear just outside the window and return while
 never leaving the virtual rectangle. In full screen, the same rule is
 recalculated from the full-screen size.
@@ -240,7 +240,7 @@ The vertical bounds are adjusted to suit each flock style. For **Birds**, the
 bottom 10% of the window is treated as the ground, so even edge-seeking
 patterns cannot drive the flock into it. For **Fish**, the top 10% is treated
 as the surface, so the school stays underwater. **Bats** and **Small dots**
-use the full virtual rectangle and keep the 20% taller bounds.
+use the full virtual rectangle (5% beyond every edge).
 
 ## Packaging
 

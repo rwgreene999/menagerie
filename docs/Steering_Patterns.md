@@ -1,7 +1,9 @@
 # Menagerie — Steering Patterns
 
-Reference chart for the murmuration steering formulas in
-`src/sim/Murmuration.cpp` (`Murmuration::patternSteering`).
+Reference chart for all 10 murmuration steering patterns in
+`src/sim/Murmuration.cpp` (`Murmuration::patternSteering`, `MenageriePattern`).
+
+Patterns: **Drift, Swirl, Pulse, Scatter, Orbit, Ribbon, Vortex, Wander, Cascade, Helix**.
 
 Each pattern returns a steering vector at a member's position, where:
 
@@ -19,8 +21,8 @@ the magnitude.
 
 | Pattern | Steering formula | Edge effect |
 | --- | --- | --- |
-| **Scatter** | `radial * 1.0` | **Strongest cause.** Pushes every member directly away from the flock centroid, so the flock expands until the boundary force stops it and it collects around the perimeter. |
-| **Pulse** | `radial * sin(phase * 1.4) * 1.05` | Expands outward on each positive half-cycle, then pulls back in. During the outward phase it drives the flock toward the edges. |
+| **Scatter** | `radial * 1.0` | **Strongest cause.** Pushes every member directly away from the flock centroid, so the flock expands until the boundary force stops it and it collects around the perimeter. Uses half the normal steering-pattern duration. |
+| **Pulse** | `radial * m`, where `wave = sin(phase * 1.4)` and `m = wave * 1.4` when `wave >= 0` else `wave * 0.7` | Expands outward twice as strongly as it pulls inward. Short-lived: duration is capped at 2 seconds. |
 | **Swirl** | `tangent * (0.9 + 0.15 * sin(phase * 1.3)) + radial * 0.08` | Mostly circling, but has a small constant outward bias, so it slowly expands. |
 | **Drift** | `direction * (0.8 + 0.2 * sin(phase * 0.4))`, where `direction = (cos(wanderAngle), sin(wanderAngle))` | The whole flock translates together in one direction until it piles up against an edge, then the pattern changes. |
 | **Wander** | `direction * (0.75 + 0.25 * sin(phase * 0.7))`, where `direction = (cos(wanderAngle), sin(wanderAngle))` | Same as Drift: collective travel toward an edge. |
@@ -49,3 +51,6 @@ the magnitude.
    **Scatter** bounded (for example, scatter around a moving local target, or add
    an inward term that grows with distance). The fixed-direction patterns
    (`Drift`, `Wander`, `Ribbon`, `Cascade`) benefit from a weak centering term.
+4. **Pattern durations are not all the same.** The normal range is 8.75–17.5 s
+   (`Murmuration` defaults). **Pulse** is capped at 2 s, and **Scatter** uses
+   half the normal range.
