@@ -46,6 +46,7 @@ MenagerieSettings load(const QString& path)
     settings.background = QColor(background);
     settings.fullscreen = file.value(QStringLiteral("fullscreen"), settings.fullscreen).toBool();
     settings.debug = file.value(QStringLiteral("debug"), settings.debug).toBool();
+    settings.showOverlays = file.value(QStringLiteral("showOverlays"), settings.showOverlays).toBool();
 
     settings.sanitize();
     return settings;
@@ -70,7 +71,8 @@ bool save(const QString& path, const MenagerieSettings& settings)
     file.setValue(QStringLiteral("background"), settings.background.name());
     file.setValue(QStringLiteral("fullscreen"), settings.fullscreen);
     file.setValue(QStringLiteral("debug"), settings.debug);
-    file.setValue(QStringLiteral("formatVersion"), 3);
+    file.setValue(QStringLiteral("showOverlays"), settings.showOverlays);
+    file.setValue(QStringLiteral("formatVersion"), 4);
     file.endGroup();
     file.sync();
 

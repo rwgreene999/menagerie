@@ -34,6 +34,9 @@ boids logic can be read, unit-tested and reused on its own.
 | Ubuntu/Linux, ideally multi-version | `.deb` uses flexible `t64`/pre-`t64` dependency alternatives; source builds against Qt 6.2+. Portable bundle also provided. |
 | Show 10–5000 flock images, default 100 | `count` bounded by `kMinBirds`/`kMaxBirds`; default 100. Sprites rendered from pre-built atlases. |
 | Bird, bat, fish and small-dot styles | `MenagerieStyle` selects one of four built-in sprite packs (`birds`, `bats`, `dots`, `fish`). |
+| Birds-only hills and trees | `MenagerieWidget::paintLandscape()` draws a layered green landscape across the bottom 15% over the selected background, before the flock so birds fly over it; screenshots use the same order. |
+| Fish-only lake backdrop | `MenagerieWidget::paintFishBackdrop()` draws a light blue sky and lake surface across the top 20%, with lily pads and kelp, before the flock so fish swim over it. |
+| Overlay toggle | `showOverlays` setting (default true), options checkbox, and `--show-overlays` / `--no-overlays` CLI flags control style scenery. |
 | Flock follows the mouse | Boids mouse-seeking force, dominant over flocking forces. |
 | Avoid collisions / murmuration | Separation, alignment, cohesion + separation radius; spatial grid for neighbour queries. |
 | Stay smooth with dense, large flocks | Live-adjustable neighbour cap (8–512, default 64) limits candidates before the boids math, with per-member sampling offsets so dense clusters stay varied. |

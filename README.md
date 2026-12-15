@@ -18,6 +18,12 @@ this is just some fun code to practice having opencode write software for me.  T
 - 10–5000 flock members (default 100), with wing-flap animation for birds and
   bats, tail-swim animation for fish, and small glowing sprites for dots.
 - Built-in flock styles: **Birds**, **Bats**, **Small dots** and **Fish**.
+- In the **Birds** style, a hills-and-trees landscape covers the bottom 15% of
+  the window over the chosen background; birds continue to fly over it.
+- In the **Fish** style, the top 20% shows a light blue sky above a lake with
+  lily pads and kelp; fish continue to swim through it.
+- Style scenery overlays can be turned on/off in options or with
+  `--show-overlays` / `--no-overlays`.
 - Boids-style simulation: separation, alignment, cohesion and mouse seeking.
 - Adjustable neighbour cap (8–512, default 64) that keeps dense flocks fast;
   it can be changed live from the options popup or with `--neighbor-cap`.
@@ -121,6 +127,8 @@ menagerie [options]
 -p, --pattern <pattern>     rainbow, warm, cool, ocean, fire, forest, neon,
                             pastel, mono, original
 -t, --flock-style <style>   Flock style: birds, bats, dots or fish (default birds)
+    --show-overlays         Show style scenery overlays (default)
+    --no-overlays          Hide style scenery overlays
 -c, --color-speed <factor>  Color change speed (0-3.0, default 1.0)
     --mouse-tolerance <px>  Mouse keep-away distance (0-400, default 60)
 -b, --background <#rrggbb>  Background color (default #0b1020)
@@ -173,10 +181,11 @@ colorPattern=rainbow
 colorSpeed=1
 count=100
 debug=false
-formatVersion=3
+formatVersion=4
 fullscreen=false
 mouseTolerance=60
 neighborCap=64
+showOverlays=true
 speed=1
 style=birds
 ```

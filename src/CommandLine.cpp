@@ -73,6 +73,12 @@ bool CommandLine::parse(QApplication& application)
     const QCommandLineOption noDebugOption = makeOption(
         {QStringLiteral("no-debug")},
         QStringLiteral("Hide debug information, overriding the saved setting."));
+    const QCommandLineOption showOverlaysOption = makeOption(
+        {QStringLiteral("show-overlays")},
+        QStringLiteral("Show style-specific scenery overlays (birds hills/trees, fish lake)."));
+    const QCommandLineOption noOverlaysOption = makeOption(
+        {QStringLiteral("no-overlays")},
+        QStringLiteral("Hide style-specific scenery overlays."));
     const QCommandLineOption spritesOption = makeOption(
         {QStringLiteral("sprites")},
         QStringLiteral("Use PNG sprites from this directory."),
@@ -97,7 +103,8 @@ bool CommandLine::parse(QApplication& application)
 
     parser.addOptions({countOption, neighborCapOption, speedOption, patternOption, styleOption,
                        colorSpeedOption, mouseToleranceOption, backgroundOption, fullscreenOption,
-                       windowedOption, debugOption, noDebugOption, spritesOption, configOption,
+                       windowedOption, debugOption, noDebugOption, showOverlaysOption,
+                       noOverlaysOption, spritesOption, configOption,
                        resetOption, noSaveOption, screenshotOption, smokeTestOption});
 
     parser.process(application);
@@ -109,6 +116,11 @@ bool CommandLine::parse(QApplication& application)
 
     if (parser.isSet(debugOption) && parser.isSet(noDebugOption)) {
         error_ = QStringLiteral("--debug and --no-debug cannot be used together");
+        return false;
+    }
+
+    if (parser.isSet(showOverlaysOption) && parser.isSet(noOverlaysOption)) {
+        error_ = QStringLiteral("--show-overlays and --no-overlays cannot be used together");
         return false;
     }
 
@@ -218,6 +230,11 @@ bool CommandLine::parse(QApplication& application)
         debug = parser.isSet(debugOption);
     }
 
+    if (parser.isSet(showOverlaysOption) || parser.isSet(noOverlaysOption)) {
+        showOverlaysSet = true;
+        showOverlays = parser.isSet(showOverlaysOption);
+    }
+
     spriteDirectory = parser.value(spritesOption).trimmed();
     configPath = parser.value(configOption).trimmed();
     resetConfig = parser.isSet(resetOption);
@@ -259,6 +276,9 @@ void CommandLine::applyTo(MenagerieSettings& settings) const
     }
     if (debugSet) {
         settings.debug = debug;
+    }
+    if (showOverlaysSet) {
+        settings.showOverlays = showOverlays;
     }
 }
 
