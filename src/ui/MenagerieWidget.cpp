@@ -127,11 +127,12 @@ void MenagerieWidget::updateVirtualBounds()
         return;
     }
 
-    // 1.2x in each dimension: ten percent beyond every edge.  Flock members
+    // 1.1x in each dimension: five percent beyond every edge.  Flock members
     // are free to fly outside the visible window but stay inside this virtual
     // rectangle.
-    const double marginX = width() * 0.10;
-    const double marginY = height() * 0.10;
+    const double marginX = width() * 0.05;
+    const double marginY = height() * 0.05;
+    const double mediumMarginY = height() * 0.10;
 
     // Keep each style in its natural medium: birds stay clear of the bottom
     // band (the ground) and fish stay clear of the top band (the surface).
@@ -140,12 +141,12 @@ void MenagerieWidget::updateVirtualBounds()
     double top = -marginY;
     double bottom = height() + marginY;
     if (style == MenagerieStyle::Birds) {
-        bottom = height() - marginY;
+        bottom = height() - mediumMarginY;
     } else if (style == MenagerieStyle::Fish) {
-        top = marginY;
+        top = mediumMarginY;
     }
 
-    const QRectF bounds(-marginX, top, width() * 1.20, bottom - top);
+    const QRectF bounds(-marginX, top, width() * 1.10, bottom - top);
 
     if (!initialized_) {
         simulation_.reset(settings_.count, bounds);

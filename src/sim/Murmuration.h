@@ -62,6 +62,7 @@ private:
                          const Vec2& position,
                          const Vec2& center,
                          float referenceRadius) const;
+    float durationForPattern(MenageriePattern pattern);
     float randomRange(float minimum, float maximum);
 
     std::mt19937 rng_;

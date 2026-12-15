@@ -54,7 +54,7 @@ void Murmuration::reset()
 {
     current_ = MenageriePattern::Drift;
     previous_ = current_;
-    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+    timer_ = durationForPattern(current_);
     blendTimer_ = blendDuration_;
     phase_ = 0.0f;
     wanderAngle_ = randomRange(0.0f, 6.2831853f);
@@ -96,6 +96,29 @@ float Murmuration::blend() const
     return smoothstep(blendTimer_ / blendDuration_);
 }
 
+float Murmuration::durationForPattern(MenageriePattern pattern)
+{
+    float minimum = minimumSeconds_;
+    float maximum = maximumSeconds_;
+    switch (pattern) {
+    case MenageriePattern::Pulse:
+        // Short-lived burst: no more than 2 seconds.
+        minimum = std::min(minimum, 1.0f);
+        maximum = std::min(maximum, 2.0f);
+        break;
+    case MenageriePattern::Scatter:
+        // Half the normal steering-pattern time.
+        minimum *= 0.5f;
+        maximum *= 0.5f;
+        break;
+    default:
+        break;
+    }
+    minimum = std::max(0.01f, minimum);
+    maximum = std::max(minimum, maximum);
+    return randomRange(minimum, maximum);
+}
+
 void Murmuration::chooseNextPattern()
 {
     if (locked_) {
@@ -115,7 +138,7 @@ void Murmuration::chooseNextPattern()
         }
     }
     current_ = next;
-    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+    timer_ = durationForPattern(current_);
     blendTimer_ = 0.0f;
     wanderSpeed_ = randomRange(0.3f, 1.25f);
     wanderAngle_ += randomRange(0.4f, 1.6f);
@@ -126,7 +149,7 @@ void Murmuration::setPattern(MenageriePattern pattern)
     previous_ = current_;
     current_ = pattern;
     blendTimer_ = blendDuration_;
-    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+    timer_ = durationForPattern(current_);
 }
 
 void Murmuration::lockPattern(MenageriePattern pattern)
@@ -145,7 +168,7 @@ void Murmuration::unlockPattern()
         return;
     }
     locked_ = false;
-    timer_ = randomRange(minimumSeconds_, maximumSeconds_);
+    timer_ = durationForPattern(current_);
     if (idle_ && isCircularPattern(current_)) {
         // Resume the idle rule straight away if the locked pattern was a loop.
         chooseNextPattern();
@@ -191,8 +214,12 @@ Vec2 Murmuration::patternSteering(MenageriePattern pattern,
     }
     case MenageriePattern::Swirl:
         return tangent * (0.9f + 0.15f * std::sin(phase_ * 1.3f)) + radial * 0.08f;
-    case MenageriePattern::Pulse:
-        return radial * (std::sin(phase_ * 1.4f) * 1.05f);
+    case MenageriePattern::Pulse: {
+        const float wave = std::sin(phase_ * 1.4f);
+        // Push outward twice as strongly as it pulls inward.
+        const float magnitude = wave >= 0.0f ? wave * 1.4f : wave * 0.7f;
+        return radial * magnitude;
+    }
     case MenageriePattern::Scatter:
         return radial * 1.0f;
     case MenageriePattern::Orbit: {
