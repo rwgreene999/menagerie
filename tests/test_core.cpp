@@ -95,6 +95,7 @@ void testConfigRoundTrip()
     original.background = QColor(QStringLiteral("#123456"));
     original.fullscreen = true;
     original.debug = true;
+    original.showOverlays = false;
 
     CHECK(AppConfig::save(path, original));
     CHECK(QFileInfo::exists(path));
@@ -110,6 +111,7 @@ void testConfigRoundTrip()
     CHECK(loaded.background == original.background);
     CHECK(loaded.fullscreen == original.fullscreen);
     CHECK(loaded.debug == original.debug);
+    CHECK(loaded.showOverlays == original.showOverlays);
 
     CHECK(kMaxBirds == 5000);
     CHECK(kMinBirds == 10);
@@ -138,6 +140,8 @@ void testConfigRoundTrip()
     CHECK(menagerieStyleResourceRoot(MenagerieStyle::Bats) == QStringLiteral(":/sprites_bats"));
     CHECK(menagerieStyleResourceRoot(MenagerieStyle::Dots) == QStringLiteral(":/sprites_dots"));
     CHECK(menagerieStyleResourceRoot(MenagerieStyle::Fish) == QStringLiteral(":/sprites_fish"));
+
+    CHECK(MenagerieSettings{}.showOverlays);
 
     // Out-of-range values are clamped instead of breaking the app.
     MenagerieSettings broken;

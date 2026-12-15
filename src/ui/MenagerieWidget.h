@@ -58,7 +58,11 @@ private slots:
 private:
     void updateVirtualBounds();
     void applyPatternColors();
-    void paintScene(QPainter& painter);
+    void paintBackdrop(QPainter& painter);
+    void paintLandscape(QPainter& painter);
+    void paintLandscapeForeground(QPainter& painter);
+    void paintFishBackdrop(QPainter& painter);
+    void paintScene(QPainter& painter, int depthPass = -1);
     void paintOverlay(QPainter& painter);
     void step(double deltaSeconds);
     int colorIndexForBird(int birdIndex, int baseIndex) const;

@@ -40,6 +40,9 @@ struct CommandLine {
     bool debugSet = false;
     bool debug = false;
 
+    bool showOverlaysSet = false;
+    bool showOverlays = true;
+
     QString spriteDirectory;
     QString configPath;
     bool resetConfig = false;

@@ -52,6 +52,7 @@ private:
     QLabel* colorSpeedValue_ = nullptr;
     QLabel* mouseToleranceValue_ = nullptr;
     QPushButton* backgroundButton_ = nullptr;
+    QCheckBox* overlaysBox_ = nullptr;
     QCheckBox* debugBox_ = nullptr;
     QLabel* configLabel_ = nullptr;
 };

@@ -52,6 +52,7 @@ struct MenagerieSettings {
     QColor background = QColor(0x0b, 0x10, 0x20);
     bool fullscreen = false;
     bool debug = false;
+    bool showOverlays = true;
 
     void sanitize();
 };
